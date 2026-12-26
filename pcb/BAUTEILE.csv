@@ -1,0 +1,44 @@
+﻿Pos;Gruppe;Bauteil;Benötigt;Bestellen;Suchbegriff;Auf der Platine;Nötig;Hinweis
+1;Widerstände;Widerstand 1 kΩ;58;70;Metallschicht 1 kΩ 0,25 W 1 %, axial;R12-R26, R43-R83, R97, R99;ja;Raster 12,7 mm. R99 ist neu und muss bestückt werden
+2;Widerstände;Widerstand 10 kΩ;2;5;Metallschicht 10 kΩ 0,25 W 1 %, axial;R94, R98;ja;Raster 12,7 mm
+3;Widerstände;Widerstandsnetzwerk 9 x 1 kΩ, SIL-10;1;2;SIL 10-9 1K (gemeinsamer Anschluss Pin 1);RN2;ja;Wert steht nicht beim Autor, im WPC-95-Original 1 kΩ. Bohrung nur 0,61 mm: dünne Anschlüsse nötig
+4;Kondensatoren;Keramikkondensator 470 pF;32;40;Keramik 470 pF, mind. 50 V, C0G/NP0 oder X7R, axial;C2-C33;ja;Lochabstand 12,7 mm: axial, oder radial mit gebogenen Drähten
+5;Kondensatoren;Kondensator 22 nF;1;2;Keramik 22 nF, mind. 50 V, X7R;C1;ja;Lochabstand 12,7 mm
+6;Kondensatoren;Keramikkondensator 100 nF;13;20;Keramik 100 nF, 50 V, X7R;bei IC2, bei IC3, bei IC5, bei U1, bei U2, bei U3, bei U4, bei U5, bei U7, bei U12, bei U17, bei U18, bei U20;ja;Auf der Platine mit B bezeichnet. Lochabstand 12,7 mm
+7;Kondensatoren;Elko 1 µF;4;4;Elko radial 1 µF, mind. 25 V, Raster 2 mm, max. 5 mm Durchmesser;C36, C41, C44, C46;nur RS232;Nur für RS232 (IC5). Polung beachten
+8;Halbleiter;Diode 1N4148;24;30;1N4148 DO-35, bedrahtet;D1-D18, D22-D27;ja;Polung: Ring wie Aufdruck
+9;Halbleiter;Transistor 2N3904;1;2;2N3904 TO-92;Q1;ja;Auf der Platine unbeschriftet, im Original 2N3904. Anschlussfolge E-B-C an Loch 1-2-3 prüfen
+10;ICs;Komparator LM339N;6;7;LM339N DIP-14;U2, U4, U16-U19;ja;
+11;ICs;74LS14;1;2;SN74LS14N DIP-14;U5;ja;LS-Typ verwenden
+12;ICs;74LS240;1;2;SN74LS240N DIP-20;U12;ja;
+13;ICs;74LS244;2;3;SN74LS244N DIP-20;U1, U7;ja;
+14;ICs;74LS245;1;2;SN74LS245N DIP-20;U3;ja;
+15;ICs;4050;3;4;CD4050BE DIP-16;IC1-IC3;ja;An 5 V nur knapp für 3,3-V-Signale spezifiziert, siehe Schaltplan-README
+16;ICs;4050;1;1;CD4050BE DIP-16;IC4;nur Display;Nur für Punktmatrix-Display am Stecker DISPLAY
+17;ICs;ULN2803A;1;2;ULN2803A DIP-18;U20;ja;
+18;ICs;MAX232;1;1;MAX232N oder MAX232CPE DIP-16;IC5;nur RS232;Weglassen: 5-V-Ausgang liegt direkt am Pi (nur 3,3 V)
+19;IC-Sockel;IC-Sockel DIP-14;7;7;Präzisionssockel 14-polig, 7,62 mm;U2, U4, U16-U19, U5;empfohlen;
+20;IC-Sockel;IC-Sockel DIP-16;4;4;Präzisionssockel 16-polig, 7,62 mm;IC1-IC4;empfohlen;IC4 nur für Display
+21;IC-Sockel;IC-Sockel DIP-18;1;1;Präzisionssockel 18-polig, 7,62 mm;U20;empfohlen;
+22;IC-Sockel;IC-Sockel DIP-20;4;4;Präzisionssockel 20-polig, 7,62 mm;U1, U3, U7, U12;empfohlen;
+23;Steckverbinder;Stiftleiste 9-polig 2,54 mm mit Rastlasche;3;3;Molex KK 254 oder TE MTA-100, 9-polig, gerade;J206, J207, J209;ja;Polungsstift nach Kabelbaum ziehen
+24;Steckverbinder;Stiftleiste 12-polig 2,54 mm mit Rastlasche;1;1;Molex KK 254 oder TE MTA-100, 12-polig, gerade;J205;ja;Polungsstift nach Kabelbaum ziehen
+25;Steckverbinder;Stiftleiste 13-polig 2,54 mm mit Rastlasche;1;1;Molex KK 254 oder TE MTA-100, 13-polig, gerade;J212;ja;Polungsstift nach Kabelbaum ziehen
+26;Steckverbinder;Stiftleiste 14-polig 2,54 mm mit Rastlasche;1;1;Molex KK 254 oder TE MTA-100, 14-polig, gerade;J208;ja;Polungsstift nach Kabelbaum ziehen
+27;Steckverbinder;Stiftleiste 7-polig 3,96 mm;1;1;Molex KK 396 oder TE MTA-156, 7-polig, gerade;J210;ja;Stromversorgung. Pin 2 ist der Polungsstift (KEY)
+28;Steckverbinder;Stiftleiste 2 x 17, 2,54 mm;2;2;Stiftleiste 2x17 gerade, Stifte 0,64 mm;J202, J211;ja;Mit Wanne nur, wenn der Platz reicht. Pin 1 beachten
+29;Steckverbinder;Stiftleiste 2 x 13, 2,54 mm;1;1;Stiftleiste 2x13 gerade;J204;je nach Gerät;EXTENDED, nur wenn im Gerät ein Kabel dafür vorhanden ist
+30;Steckverbinder;Wannenstecker 2 x 7, 2,54 mm;1;1;Wannenstecker 14-polig gerade;DISPLAY;nur Display;Nur für Display direkt am Pi
+31;Steckverbinder;Stiftleiste 1 x 4, 2,54 mm;1;1;Stiftleiste 1x4 gerade;SWD;optional;Nur für ST-Link
+32;Steckverbinder;Stiftleiste 1 x 3, 2,54 mm;1;1;Stiftleiste 1x3 gerade;RS232;nur RS232;
+33;Steckverbinder;Buchsenleiste 2 x 16, 2,54 mm;1;1;Buchsenleiste 2x16 gerade;MCU_H1;ja;Für STM32-Board. Bohrung nur 0,91 mm: Leiste mit flachen, dünnen Anschlüssen
+34;Steckverbinder;Buchsenleiste 2 x 18, 2,54 mm;1;1;Buchsenleiste 2x18 gerade;MCU_H2;ja;wie 2 x 16
+35;Steckverbinder;Buchsenleiste 2 x 12, 2,54 mm;1;1;Buchsenleiste 2x12 gerade;MCU_H3;ja;wie 2 x 16
+36;Steckverbinder;Buchsenleiste 2 x 20, 2,54 mm, hohe Bauform;1;1;Buchsenleiste 2x20 hoch / Stacking Header Raspberry Pi;RPI;ja;Der Pi sitzt mit der Bauteilseite nach unten. Höhe erst am Pi messen: USB-Buchsen sind rund 16 mm hoch
+37;Module;Kurzhubtaster 6 x 6 mm;1;1;Kurzhubtaster 6x6 mm, 4 Anschlüsse, bedrahtet;DFU;ja;
+38;Module;DC-DC-Wandler XL4015 5 A;1;1;XL4015 Step-Down Modul 5A einstellbar;DCDC;ja;Vor dem Einbau auf 5,0 V einstellen. Lochabstand auf der Platine 20,3 x 50,8 mm nachmessen
+39;Module;STM32F407VGT6-Board von diymore;1;1;diymore STM32F407VGT6 Development Board;;ja;Nur dieses Board passt, kein ST Discovery. Leisten 2x16, 2x18 und 2x12 prüfen
+40;Module;Raspberry Pi mit 40-poliger Leiste;1;1;Raspberry Pi 4 oder 3B+;;falls nicht vorhanden;Pi 5 nur mit eigenem Netzteil. SD-Karte dazu
+41;Zubehör;USB-Kabel Pi zu STM32-Board;1;1;USB-A auf Buchse des STM32-Boards, Datenkabel, kurz;;ja;Buchse am Board vorher ansehen. Bei eigenem Pi-Netzteil 5-V-Ader trennen
+42;Zubehör;Stiftleiste 1 x 4 für DC-DC-Wandler;1;1;Stiftleiste 1x4 oder Draht 1 mm;;ja;Verbindet das Modul mit der Platine
+43;Zubehör;Abstandsbolzen M2,5 mit Schrauben;4;4;Abstandsbolzen M2,5 Kunststoff;;ja;Länge passend zur 2x20-Buchsenleiste, für den Pi
