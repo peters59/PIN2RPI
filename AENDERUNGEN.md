@@ -53,7 +53,7 @@ sendet. Für den STM32 übersetzt (GCC 15.2.1, 18,8 kB), aber **nicht auf Hardwa
   Für WPC-Flipper mit Haltewicklung die Regel ohne EOS verwenden.
 
 ## Vor dem ersten Test
-1. 1 kΩ von U5 Pin 9 nach GND einlöten. In Reset und DFU-Modus ist PC8 offen, dann sind die Treiber freigegeben.
+1. R99 bestücken (Platine aus `pcb/gerber-bereinigt`), sonst 1 kΩ von U5 Pin 9 nach GND einlöten. In Reset und DFU-Modus ist PC8 offen, dann sind die Treiber freigegeben.
    Das kann die Firmware nicht verhindern.
 2. Flashen und erste Tests nur mit abgeschalteter Spulenspannung (Spulensicherungen ziehen).
 3. `build/PIN2RPI.bin` an Adresse 0x08000000 schreiben, z. B. mit STM32CubeProgrammer.

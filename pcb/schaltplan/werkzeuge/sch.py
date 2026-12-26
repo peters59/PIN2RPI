@@ -93,7 +93,7 @@ for r,x,y in(('U3',60,50),('U1',60,100),('U7',60,150),('U12',165,50),('IC1',165,
 gen=lambda r:['%d'%(i+1) for i in range(len(P[r][1]))]
 place(2,'J202',270,60,'two',gen('J202'),'I/O (SOUND)'); place(2,'J211',270,125,'two',gen('J211'),'POWER/DRIVER'); place(2,'J204',270,185,'two',gen('J204'),'EXTENDED')
 place(2,'RN2',370,60,'one',gen('RN2'),'SIP-10, Wert nicht angegeben')
-two(2,'R94',345,110,RVAL('R94'),'RV'); two(2,'R97',370,110,'1k','RV'); two(2,'C1',345,145,'22n','C'); two(2,'R98',370,145,'10k','RV'); place(2,'Q1',370,185,'one',['1','2','3'],'Transistor (Original: 2N3904)')
+two(2,'R94',345,110,RVAL('R94'),'RV'); two(2,'R97',370,110,'1k','RV'); two(2,'C1',345,145,'22n','C'); two(2,'R98',370,145,'10k','RV'); two(2,'R99',320,145,'1k','RV'); place(2,'Q1',370,185,'one',['1','2','3'],'Transistor (Original: 2N3904)')
 # channels
 def channel(sh,d,x,y):
     x,y=G(x),G(y); node=pins[(d,1)]; ks=[k for k in members[node] if k!=(d,1)]
@@ -136,7 +136,7 @@ for i,r in enumerate(('C36','C41','C44','C46')): two(5,r,130+30*i,165,'1u','C')
 print('not placed',set(P)-done)
 def libs(sh): 
     t=' '.join(sheets[sh]); return '(lib_symbols '+'\n'.join(v for k,v in lib.items() if '"R:%s"'%k in t)+')'
-hdr=lambda u,t:'(kicad_sch (version 20250114) (generator "pin2rpi_reco") (uuid %s) (paper "A3") (title_block (title %s) (date "2026-12-26") (rev "V1.1 rekonstruiert") (comment 1 "Aus Gerber-Daten rekonstruiert, kein Original des Autors") (comment 2 "Quelle: github.com/lucky01/PIN2RPI (AGPL-3.0)"))\n'%(q(u),q(t))
+hdr=lambda u,t:'(kicad_sch (version 20250114) (generator "pin2rpi_reco") (uuid %s) (paper "A3") (title_block (title %s) (date "2026-12-26") (rev "V1.1 + R99") (comment 1 "Aus Gerber-Daten rekonstruiert, kein Original des Autors") (comment 2 "Quelle: github.com/lucky01/PIN2RPI (AGPL-3.0)"))\n'%(q(u),q(t))
 r=hdr(ROOT,'PIN2RPI - Übersicht')+'(lib_symbols)\n'
 for i,s in enumerate(SH,1):
     fn='blatt%d.kicad_sch'%i; y=40+(i-1)*32

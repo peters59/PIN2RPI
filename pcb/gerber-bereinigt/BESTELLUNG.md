@@ -1,6 +1,6 @@
 # PIN2RPI V1.1 – Platine bestellen
 
-An den Hersteller geht nur `PIN2RPI-V1.1-gerber-bereinigt.zip`.
+An den Hersteller geht nur `PIN2RPI-V1.1-R99-gerber.zip`.
 
 | Angabe | Wert |
 |---|---|
@@ -20,15 +20,19 @@ An den Hersteller geht nur `PIN2RPI-V1.1-gerber-bereinigt.zip`.
 | `.GTS` / `.GBS` | Lötstopp oben / unten |
 | `.GTO` / `.GBO` | Bestückungsdruck oben / unten |
 | `.GKO` | Umriss und Ausschnitte |
-| `-PTH.drl` / `-NPTH.drl` | 1016 metallisierte / 4 nicht metallisierte Bohrungen |
+| `-PTH.drl` / `-NPTH.drl` | 1018 metallisierte / 4 nicht metallisierte Bohrungen |
 
 ## Geändert gegenüber dem Original (`../gerber.zip`)
+- **Neu: R99 (1 kΩ)** rechts neben U5, von U5 Pin 9 nach GND. Hält die Treiber gesperrt, solange der STM32 im Reset
+  ist. Bauform und Raster (12,7 mm) wie R94, muss bestückt werden.
 - Umriss aus Kupfer, Lötstopp und Bestückungsdruck entfernt, Lücken (bis 0,13 mm) geschlossen.
 - Lötaugen aus dem Bestückungsdruck entfernt.
 - Bohrungen in metallisiert und nicht metallisiert getrennt.
 - GTP, GBP (enthielten nur den Umriss), .gpi und .dri weggelassen.
 
-Verglichen mit dem Original: Kupfer und Lötstopp bis auf den Umriss gleich, alle Netze und 1020 Bohrungen gleich.
-Schaltungsfehler sind nicht behoben, siehe `../schaltplan/README.md` (1k von U5 Pin 9 nach GND von Hand ergänzen).
+Verglichen mit dem Original: Kupfer und Lötstopp bis auf Umriss und R99 gleich, alle Netze und die 1020 alten Bohrungen
+gleich. Weitere Auffälligkeiten der Schaltung (z. B. MAX232) sind nicht behoben, siehe `../schaltplan/README.md`.
 
-`vorschau.png`: Kupfer oben, Kupfer unten (von oben gesehen), Bestückungsdruck mit Lötstopp-Öffnungen.
+Skripte: erst `clean.py`, dann `add_r99.py`; Prüfung mit `verify.py` und `verify_r99.py`.
+
+`vorschau-R99.png`: Ausschnitt mit R99. `vorschau.png`: Kupfer oben, Kupfer unten (von oben gesehen), Bestückungsdruck mit Lötstopp-Öffnungen.

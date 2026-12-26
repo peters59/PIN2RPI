@@ -11,7 +11,7 @@ Stand 26.12.2026. Aus den Gerber- und Bohrdaten von https://github.com/lucky01/P
 | `werkzeuge/` | Skripte der Rekonstruktion (Pfade zeigen auf das damalige Arbeitsverzeichnis) |
 
 ## Was geprüft ist
-- KiCad-Netzliste gegen Gerber-Netze: 883 Pins, 294 Netze, keine Abweichung. ERC: 0 Verstöße (alle Pins sind
+- KiCad-Netzliste gegen Gerber-Netze: 885 Pins, 294 Netze, keine Abweichung (mit R99). ERC: 0 Verstöße (alle Pins sind
   als "passiv" definiert, der ERC prüft also keine Ausgangskonflikte).
 - Versorgungspins aller ICs liegen auf den richtigen Netzen.
 - J202, J205, J206, J208 und J211 wurden mit dem Williams-Plan 16-10296 (WPC-95 CPU) verglichen.
@@ -27,7 +27,8 @@ Stand 26.12.2026. Aus den Gerber- und Bohrdaten von https://github.com/lucky01/P
 ## Auffälligkeiten (aus dem Plan abgeleitet, nicht gemessen)
 1. **BLANKING beim Einschalten:** PC8 geht ohne Pull-Widerstand auf U5.9 (74LS14). Ist der STM32 im Reset,
    liest ein offener LS-Eingang High, BLANKING wird Low und gibt die Treiber frei. Deren Latches können dann
-   zufällige Zustände haben. Vorschlag: 1k von U5.9 nach GND.
+   zufällige Zustände haben. Behoben mit R99 (1k von U5.9 nach GND) in
+   `../gerber-bereinigt`. Auf Platinen nach dem Original-Gerber von Hand ergänzen.
 2. **MAX232 (IC5):** Ausgang R1OUT (5V-Pegel) geht direkt auf GPIO15 des Raspberry Pi (nur 3,3V verträglich).
    IC5 nicht bestücken, wenn RS232 nicht gebraucht wird.
 3. **4050 an 5V:** CD4050 verlangt an 5V rund 3,5V für High, STM32 und Pi liefern 3,3V. Betrifft IC1-IC4,
