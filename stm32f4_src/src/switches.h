@@ -15,7 +15,6 @@ void readDirectSwitches ();
 void readFlipperSwitches ();
 void readFliptronicSwitches ();
 void readSwitchMatrix ();
-uint8_t getChangedSwitch();
 uint8_t getNextChangedSwitch();
 uint8_t getSwitch(uint8_t Switch);
 void switchMatrixInit();

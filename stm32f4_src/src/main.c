@@ -32,6 +32,7 @@
 #include "stdlib.h"
 #include <misc.h>
 
+#include "common.h"
 #include "sound.h"
 #include "lamps.h"
 #include "solenoid.h"
@@ -59,22 +60,28 @@ void TIM2_IRQHandler()
 	    timercycles++;
 	    readSwitchMatrix();
 	    if ((timercycles % 20) == 0){	//1ms
-	    	checkWatchdog();
+	    	msTicks++;
+	    	hardwareWatchdogFeed();
+	    	checkWatchdog();			// before anything is written to the outputs
 		    readDirectSwitches();
 			readFliptronicSwitches();
-			setFliptronics();
 			readFlipperSwitches();
-			setFlippers();
 	    	checkSolenoids();
+			setFliptronics();
+			setFlippers();
+			setAux8();
+	    	setSolenoids();
+	    	setGI();
+	    	if (!boardRunning())
+	    		clearLampMatrix();
+	    	updateOutputEnable();		// all latches are cleared now
 	    	sendSoundCmd();
 	    	checkTimers();
-	    	setGI();
-	    	setSolenoids();
 	    }
 	    if (timercycles == 39){  // anti Ghosting
 	    	clearLampMatrix();
 	    }
-	    if ((timercycles % 40) == 0){	//2ms
+	    if (timercycles >= 40){	//2ms
 		    setLampMatrix();
 	    	timercycles = 0;
 	    }
@@ -109,11 +116,10 @@ void timerInit(){
 
 int main(void)
 {
-  USB_CDC_RXSTATUS_t check=RX_EMPTY;
-
   SystemInit(); // Quarz Einstellungen aktivieren
 
   pinInit();
+  hardwareWatchdogInit();
   timerInit();
 
   USB_CDC_Init();

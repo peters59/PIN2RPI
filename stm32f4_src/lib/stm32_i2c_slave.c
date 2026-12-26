@@ -40,8 +40,7 @@ void P_I2C3_ClearFlag(void);
 I2C3_SLAVE_MODE_t i2c3_mode=I2C3_MODE_WAITING;
 uint8_t i2c_tx_ptr=0;
 uint8_t i2c_tx_buffer[I2C_BUF_SIZE+1];
-uint8_t i2c_rx_ptr=0;
-uint8_t i2c_rx_buffer[I2C_BUF_SIZE+1];
+uint8_t i2c_cmd_done=0;
 
 
 //--------------------------------------------------------------
@@ -308,21 +307,23 @@ void I2C3_EV_IRQHandler(void)
     // Master hat die Slave Adresse gesendet
     // um Daten an den Slave zu senden
     i2c3_mode=I2C3_MODE_SLAVE_ADR_WR;
+    lisyReset(I2C);
+    i2c_cmd_done=0;
   }
   else if(event==I2C_EVENT_SLAVE_BYTE_RECEIVED) {
     // Master hat ein Byte zum Slave gesendet
 	wert=I2C_ReceiveData(I2C3);
-	i2c_rx_buffer[i2c_rx_ptr] = wert;
-	i2c_rx_ptr++;
-	if (wert == 0x00){
-		parseLisy(I2C,i2c_rx_buffer);
-		i2c_rx_ptr = 0;
+	// ein Befehl pro Uebertragung, eine Endekennung (0x00) wird ignoriert
+	if (!i2c_cmd_done && lisyReceive(I2C,wert)){
+		i2c_cmd_done=1;
 	}
   }
   else if(event==I2C_EVENT_SLAVE_TRANSMITTER_ADDRESS_MATCHED) {
     // Master hat die Slave Adresse gesendet
     // um Daten vom Slave auszulesen
     i2c3_mode=I2C3_MODE_SLAVE_ADR_RD;
+    // die Antwort steht immer am Anfang vom RAM
+    i2c_tx_ptr=0;
     // Daten aus RAM auslesen
     wert=i2c_tx_buffer[i2c_tx_ptr];
     // Daten zum Master senden

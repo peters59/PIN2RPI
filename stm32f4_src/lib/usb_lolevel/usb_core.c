@@ -72,6 +72,9 @@ static USB_OTG_STS USB_OTG_CoreReset(USB_OTG_CORE_HANDLE *pdev)
   return status;
 }
 
+// the buffers of the CDC class are byte arrays, "packed" is ignored by gcc for a pointer
+typedef uint32_t __attribute__((aligned(1), may_alias)) unaligned_uint32_t;
+
 //--------------------------------------------------------------
 USB_OTG_STS USB_OTG_WritePacket(USB_OTG_CORE_HANDLE *pdev, 
                                 uint8_t             *src, 
@@ -88,7 +91,7 @@ USB_OTG_STS USB_OTG_WritePacket(USB_OTG_CORE_HANDLE *pdev,
     fifo = pdev->regs.DFIFO[ch_ep_num];
     for (i = 0; i < count32b; i++, src+=4)
     {
-      USB_OTG_WRITE_REG32( fifo, *((__packed uint32_t *)src) );
+      USB_OTG_WRITE_REG32( fifo, *((unaligned_uint32_t *)src) );
     }
   }
   return status;
@@ -107,7 +110,7 @@ void *USB_OTG_ReadPacket(USB_OTG_CORE_HANDLE *pdev,
   
   for ( i = 0; i < count32b; i++, dest += 4 )
   {
-    *(__packed uint32_t *)dest = USB_OTG_READ_REG32(fifo);
+    *(unaligned_uint32_t *)dest = USB_OTG_READ_REG32(fifo);
     
   }
   return ((void *)dest);

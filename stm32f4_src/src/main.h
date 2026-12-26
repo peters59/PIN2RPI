@@ -12,14 +12,13 @@
 //--------------------------------------------------------------
 #include "stm32f4xx.h"
 
-#define VERSION "V0.1"
+#define VERSION "V0.2"
 
 #define NUMBEROFLAMPS 64
 #define NUMBEROFSOLENOIDS 56
-#define NUMBEROFDISPLAYS 4
+#define NUMBEROFDISPLAYS 0
 #define NUMBEROFSWITCHES 88
 #define NUMBEROFMODERNLIGHTS 0
-#define NUMBEROFHWRULES 16
 
 
 //--------------------------------------------------------------

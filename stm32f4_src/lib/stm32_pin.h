@@ -136,6 +136,7 @@ void pinOn(PIN_NAME_t pin_name);
 void pinSwitch(PIN_NAME_t pin_name, PIN_STATUS_t wert);
 void pinToggle(PIN_NAME_t pin_name);
 int pinGet(PIN_NAME_t pin_name);
+void portWrite(GPIO_TypeDef* port, uint16_t set, uint16_t reset);
 
 
 

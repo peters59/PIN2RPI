@@ -24,8 +24,14 @@ void stopSound(){
 }
 
 void soundCmd(uint8_t cmd){
-	sndCmdBuf[sndCmdBufIdx++] = cmd;
-	if( sndCmdBufIdx==SOUNDCOMMANDBUFFERSIZE) sndCmdBufIdx = 0;
+	uint32_t primask = enterCritical();		// also called by the watchdog
+	int next = sndCmdBufIdx + 1;
+	if( next==SOUNDCOMMANDBUFFERSIZE) next = 0;
+	if( next!=sndCmdIdx){					// ignore the command if the buffer is full
+		sndCmdBuf[sndCmdBufIdx] = cmd;
+		sndCmdBufIdx = next;
+	}
+	leaveCritical(primask);
 }
 
 void sendSoundCmd(){
@@ -33,10 +39,13 @@ void sendSoundCmd(){
 		pinOff(SNDEN);
 		setAdd(0x1c); // sound command
 		setData(sndCmdBuf[sndCmdIdx++]);
+		busDelay();
 		pinOn(WDEN);
+		busDelay();
 		pinOff(WDEN);
+		busDelay();
 		pinOn(SNDEN);
-		setAdd(0x00); // fliptronics board
+		setAdd(0x00);
 		clearData();
 		if( sndCmdIdx==SOUNDCOMMANDBUFFERSIZE) sndCmdIdx = 0;
 	}

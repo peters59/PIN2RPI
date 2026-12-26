@@ -6,22 +6,47 @@
  */
 
 #include "common.h"
-#include <stdbool.h>
+#include "solenoid.h"
+#include "lamps.h"
+#include "switches.h"
+#include "sound.h"
 
-bool resetStatus = true;
+#define DATAPINS_E 0xFD00						// PE8, PE10-PE15 = D7,D2,D4,D3,D1,D5,D0
 
-uint16_t watchdog = 0;
-extern int T1;
+typedef enum {
+	BOARD_OFF = 0,								// BLANKING active, all driver latches are kept at zero
+	BOARD_FLUSH,								// latches will be cleared once more, then the outputs get enabled
+	BOARD_RUN									// normal operation
+} BOARD_STATE_t;
+
+volatile uint32_t msTicks = 0;
+
+static volatile BOARD_STATE_t boardState = BOARD_OFF;
+static volatile uint16_t watchdog = 0;
+static volatile bool boardInitialised = false;	// no output before the host has sent INIT (100)
+static volatile bool watchdogTripped = false;	// reported with the next watchdog command
+
+/*
+ * The output drivers are slow (2MHz) and the strobes pass a CMOS 4050 while the
+ * data passes a much faster 74LS240. So the data has to be stable for a while
+ * before and after the strobe.
+ */
+void busDelay(){
+	for (volatile int i = 0; i < 8; i++)		// > 0.3us at 168MHz
+		__NOP();
+}
 
 void setData (uint8_t data){
-	//				GPIOE					bit15			   bit13			   bit10		     bit12			   bit11			   bit14			 bit8
-	GPIOE->ODR = (GPIOE->IDR & 0x02FF) | ((data&1) << 15) | ((data&2) << 12) | ((data&4) << 8) | ((data&8) << 9) | ((data&16) << 7) | ((data&32) << 9) | ((data&128) << 1);
-	GPIO_WriteBit(GPIOB,GPIO_Pin_10,data&64);
+	uint16_t set = ((data&1) << 15) | ((data&2) << 12) | ((data&4) << 8) | ((data&8) << 9) | ((data&16) << 7) | ((data&32) << 9) | ((data&128) << 1);
+	portWrite(GPIOE, set, DATAPINS_E & ~set);
+	if (data & 64)
+		portWrite(GPIOB, GPIO_Pin_10, 0);
+	else
+		portWrite(GPIOB, 0, GPIO_Pin_10);
 }
 
 void clearData (){
-	GPIOE->ODR = GPIOE->IDR & 0x02FF;
-	GPIO_ResetBits(GPIOB,GPIO_Pin_10);
+	setData(0);
 }
 
 uint8_t getData (){
@@ -52,60 +77,116 @@ void switchDataToOutput(){
 }
 
 void setAdd(uint8_t address){
-	GPIOD->ODR = (GPIOD->IDR & 0xE0FF) | (address << 8);
+	uint16_t set = (address & 0x1F) << 8;
+	portWrite(GPIOD, set, 0x1F00 & ~set);
 }
 
 void setGroup(PIN_NAME_t pinName, uint8_t cmd){
 	pinOff(pinName);
 	setData(cmd);
-	__asm__("NOP");
+	busDelay();
 	pinOn(pinName);
+	busDelay();
 	clearData();
 }
 
-void resetBoard(){
-	if (!resetStatus){
-		stopSound();
-		solenoidInit();
-		lampMatrixInit();
-		switchMatrixInit();
-		resetStatus= true;
-	}
-}
-
-void delay(int ms){
-	T1 = ms;
-	while (T1 != 0){
-	}
-}
-
+/*
+ * Called by the host command INIT. Does not touch the driver bus, this is only
+ * done by the timer interrupt. The outputs get enabled there after all latches
+ * have been cleared, because their content is random after power up.
+ */
 uint8_t initBoard(){
-	pinOff(RST);
+	uint32_t primask = enterCritical();
+	boardState = BOARD_OFF;
 	pinOff(BLANK);
-	__asm__("NOP");
+	leaveCritical(primask);
+	pinOff(RST);
+	busDelay();
 	pinOn(RST);
-	pinOn(BLANK);
-//	delay(3000);
-//	soundInit();
 	solenoidInit();
 	lampMatrixInit();
 	switchMatrixInit();
-	resetStatus = false;
+	primask = enterCritical();
+	watchdog = WATCHDOG_MS;
+	watchdogTripped = false;
+	boardInitialised = true;
+	boardState = BOARD_FLUSH;
+	leaveCritical(primask);
 	return 0;
 }
 
+bool boardRunning(){
+	return boardState == BOARD_RUN;
+}
 
-
+/*
+ * Timer interrupt, every ms. Has to be called before the outputs are written.
+ * Trips every time the host is silent, not only once after INIT.
+ */
 void checkWatchdog (){
-	if (watchdog > 0){
+	if (watchdog > 0)
 		watchdog--;
+	if (watchdog == 0 && boardState != BOARD_OFF){
+		boardState = BOARD_OFF;
+		watchdogTripped = true;
+		solenoidAllOff();
+		stopSound();
 	}
-	if (watchdog == 0){
-		resetBoard();
+	if (boardState == BOARD_OFF)
+		pinOff(BLANK);
+}
+
+/*
+ * Timer interrupt, every ms, after the outputs have been written.
+ */
+void updateOutputEnable(){
+	if (boardState == BOARD_FLUSH){
+		boardState = BOARD_RUN;
+		pinOn(BLANK);
 	}
 }
 
-uint8_t setWatchdog(){
-	watchdog = 1000;
-	return 0;
+/*
+ * Called for every valid command from the host. If the watchdog had tripped the
+ * outputs are enabled again. Coils stay off until they get a new command, lamps,
+ * coil settings and hardware rules are still there. The host does not notice a
+ * trip by itself and would not send them again.
+ */
+void setWatchdog(){
+	uint32_t primask = enterCritical();
+	watchdog = WATCHDOG_MS;
+	if (boardInitialised && boardState == BOARD_OFF)
+		boardState = BOARD_FLUSH;
+	leaveCritical(primask);
+}
+
+/*
+ * 0 = OK, 1 = watchdog has tripped since the last call
+ */
+uint8_t getWatchdogStatus(){
+	uint32_t primask = enterCritical();
+	uint8_t ret = watchdogTripped ? 1 : 0;
+	watchdogTripped = false;
+	leaveCritical(primask);
+	return ret;
+}
+
+/*
+ * Independent watchdog of the STM32. It is only fed by the timer interrupt. If
+ * this one stops for any reason (hard fault, endless loop) no coil would be
+ * switched off any more, so the controller gets reset.
+ */
+void hardwareWatchdogInit(){
+	DBGMCU->APB1FZ |= DBGMCU_APB1_FZ_DBG_IWDG_STOP;	// do not reset at a breakpoint
+	IWDG->KR = 0xCCCC;							// start, also starts the LSI
+	IWDG->KR = 0x5555;							// allow access
+	IWDG->PR = 3;								// LSI (17-47kHz) / 32
+	IWDG->RLR = 50;								// 34 - 94ms
+	while (IWDG->SR != 0){						// wait for the update
+	}
+	IWDG->KR = 0xAAAA;
+}
+
+void hardwareWatchdogFeed(){
+	IWDG->KR = 0xAAAA;
 }

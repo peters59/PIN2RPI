@@ -141,6 +141,16 @@ int pinGet(PIN_NAME_t pin_name)
 	return OFF;
 }
 
+//--------------------------------------------------------------
+// mehrere PINs eines Ports setzen und loeschen, ohne die anderen
+// zu veraendern (kein Read-Modify-Write)
+//--------------------------------------------------------------
+void portWrite(GPIO_TypeDef* port, uint16_t set, uint16_t reset)
+{
+  port->BSRRL = set;
+  port->BSRRH = reset;
+}
+
 void pinInit(void)
 {
   GPIO_InitTypeDef  GPIO_InitStructure;

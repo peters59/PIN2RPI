@@ -38,6 +38,7 @@
 // Globale Variabeln
 //--------------------------------------------------------------
 USB_OTG_CORE_HANDLE  USB_OTG_dev;
+volatile USB_CDC_STATUS_t USB_CDC_STATUS = USB_CDC_NO_INIT;
 
 
 

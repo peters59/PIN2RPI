@@ -8,24 +8,35 @@
 #include "main.h"
 #include "lamps.h"
 
-#define NUMBEROFLAMPBYTES (NUMBEROFLAMPS / 8) + 1
+#define NUMBEROFLAMPBYTES ((NUMBEROFLAMPS / 8) + 1)
 
 uint8_t lampMatrix[NUMBEROFLAMPBYTES] = {};
 
 
+// 1-64 = lamp matrix, 65-72 = GI strings and relays of the triac latch
+static bool lampExists(uint8_t Lamp) {
+	return Lamp >= 1 && Lamp <= NUMBEROFLAMPS + 8;
+}
+
 void lampOn(uint8_t Lamp) {
+	if (!lampExists(Lamp))
+		return;
 	Lamp--;
-	lampMatrix[(Lamp - (Lamp % 8))/8] |= 1<<(Lamp % 8);
+	lampMatrix[Lamp / 8] |= 1<<(Lamp % 8);
 }
 
 void lampOff(uint8_t Lamp) {
+	if (!lampExists(Lamp))
+		return;
 	Lamp--;
-	lampMatrix[(Lamp - (Lamp % 8))/8] &= 255-(1<<(Lamp % 8));
+	lampMatrix[Lamp / 8] &= ~(1<<(Lamp % 8));
 }
 
-bool lampGet(uint8_t Lamp) {
+uint8_t lampGet(uint8_t Lamp) {
+	if (!lampExists(Lamp))
+		return 2;
 	Lamp--;
-	return lampMatrix[(Lamp - (Lamp % 8))/8] & 1<<(Lamp % 8);
+	return (lampMatrix[Lamp / 8] >> (Lamp % 8)) & 1;
 }
 
 void clearLampMatrix (){
@@ -42,14 +53,14 @@ void setLampMatrix (){
 		lampCol = 0;
 	}
 	pinOff(PWREN);
-	setGroup(LMP_ROW,lampMatrix[lampCol]);
-	setGroup(LMP_COL,(1<<lampCol));
+	setGroup(LMP_ROW,boardRunning() ? lampMatrix[lampCol] : 0);
+	setGroup(LMP_COL,boardRunning() ? (1<<lampCol) : 0);
 	pinOn(PWREN);
 }
 
 void setGI(){
 	pinOff(PWREN);
-	setGroup(TRIAC,lampMatrix[8]);
+	setGroup(TRIAC,boardRunning() ? lampMatrix[8] : 0);
 	pinOn(PWREN);
 }
 

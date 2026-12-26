@@ -56,6 +56,7 @@ static uint16_t VCP_Init(void)
   APP_tx_ptr_head=0;
   APP_tx_ptr_tail=0;
   APP_tx_end_cmd=0;
+  lisyReset(USB);
   return USBD_OK;
 }
 
@@ -148,8 +149,10 @@ static uint16_t VCP_DataTx (uint8_t* Buf, uint32_t Len)
 // wird beim empfang von einem Zeichen aufgerufen
 //--------------------------------------------------------------
 static uint16_t VCP_DataRx (uint8_t* Buf, uint32_t Len){
-    memcpy(APP_Tx_Buffer,Buf,Len);
-    parseLisy(USB, APP_Tx_Buffer);
+  // ein Paket kann mehrere oder auch nur einen Teil eines Befehls enthalten
+  for (uint32_t i=0; i<Len; i++) {
+    lisyReceive(USB, Buf[i]);
+  }
   return USBD_OK;
 }
 

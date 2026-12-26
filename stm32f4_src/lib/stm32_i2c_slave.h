@@ -69,6 +69,7 @@ typedef enum {
 void I2C_Slave_Init(uint8_t slave_adr);
 uint8_t I2C_Slave_ReadByte(uint8_t adr);
 void I2C_Slave_WriteByte(uint8_t adr, uint8_t wert);
+void I2C_SendString(char *ptr);
 
 
 //--------------------------------------------------------------

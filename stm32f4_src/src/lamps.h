@@ -16,7 +16,8 @@ extern uint8_t lampMatrix[];
 
 void lampOn(uint8_t Lamp);
 void lampOff(uint8_t Lamp);
-bool lampGet(uint8_t Lamp);
+uint8_t lampGet(uint8_t Lamp);
+void clearLampMatrix ();
 void setLampMatrix ();
 void lampMatrixInit ();
 void setGI();

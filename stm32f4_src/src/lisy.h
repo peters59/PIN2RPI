@@ -9,6 +9,7 @@
 #define LISY_H_
 
 #include "stm32f4xx.h"
+#include <stdbool.h>
 
 #define LISY_API_VERSION_STR	"0.09"
 
@@ -69,10 +70,12 @@
 #define	LISY_WATCHDOG		101	//watchdog - return byte 0=OK, >0 Errornumber Errornumbers TBD
 
 
-void parseLisy(uint8_t interface, uint8_t* buf);
-
 #define USB 0
 #define I2C 1
+#define LISY_INTERFACES 2
+
+void lisyReset(uint8_t interface);
+bool lisyReceive(uint8_t interface, uint8_t byte);
 
 
 
